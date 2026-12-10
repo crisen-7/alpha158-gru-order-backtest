@@ -26,4 +26,4 @@
 
 相对自身池财富为策略期末净值与该股票池零成本等权基准期末净值的比值。小市值池本身在观察期内收益较高。各组调仓参数在同一历史区间比较，日内成交以日线 VWAP 近似，完整费用与执行假设见报告第 2 页。
 
-本仓库归档原报告和上述汇总结果。模型训练代码可在关联的 [Alpha158 与 Alpha360 滚动研究仓库](https://github.com/Lanchie/qlib-alpha158-alpha360-research) 查阅。
+本仓库归档原报告和上述汇总结果。模型训练代码可在关联的 [Alpha158 与 Alpha360 滚动研究仓库](https://github.com/crisen-7/qlib-alpha158-alpha360-research) 查阅。
