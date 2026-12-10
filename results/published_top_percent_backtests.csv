@@ -1,0 +1,7 @@
+pool,target_rank_top_pct,rebalance_sessions,ending_nav,cagr_pct,max_drawdown_pct,sharpe,relative_pool_wealth,mean_holdings,pdf_page
+all_a,5,1,2.038,13.61,-35.26,0.695,1.249,209.8,4
+all_a,5,5,2.475,17.63,-34.24,0.847,1.517,211,4
+all_a,5,10,2.19,15.08,-29.5,0.769,1.342,208.3,4
+all_a,10,1,2.027,13.5,-27.7,0.802,1.243,378.6,4
+all_a,10,5,2.324,16.32,-27.02,0.935,1.425,381.5,4
+all_a,10,10,2.03,13.53,-23.41,0.836,1.244,371,4
