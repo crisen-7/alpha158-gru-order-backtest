@@ -1,6 +1,28 @@
-# Alpha158–GRU｜从截面预测到订单回测
+# Alpha158–GRU｜从截面预测到微盘订单执行
 
-[量化研究作品集](https://github.com/crisen-7/option-risk-metrics-cn/blob/main/PORTFOLIO.md)　/　02 组合构建　·　[原报告 PDF](reports/alpha158-gru-order-backtest-2026-10-28.pdf)　·　[净值与参数](research-notes.md)　·　[基准复核](verify_results.py)
+[量化研究作品集](https://github.com/crisen-7/option-risk-metrics-cn/blob/main/PORTFOLIO.md)　/　02 组合与执行　·　[微盘拆单实验](execution.md)　·　[组合净值与参数](research-notes.md)　·　[核验代码](verify_results.py)
+
+**选股和目标股数不变，换一种下单算法能省多少钱？** 我把 GRU 微盘策略的 1,196 笔模拟母单按分钟重新拆分。在同一批订单上，动态量加价格信号比历史量拆单节省 **10.28 万元**，但相对事后全天 VWAP 仍多付 **2.63 万元**。
+
+## 微盘 50 只持仓策略的拆单实验
+
+![七种下单方案相对历史量 VWAP 的配对节省和 95% 区间。动态量加价格信号节省 6.38 bp，相对原账本全天 VWAP 为负 1.63 bp](figures/execution-comparison.png)
+
+[10 种方案明细](results/execution_methods.csv)　·　[18 组配对差异](results/execution_pairs.csv)　·　[分年与买卖方向](results/execution_slices.csv)　·　[实验设计与敏感性](execution.md)
+
+2025-01-02 至 2026-12-11，买卖各 598 笔，双边基准金额合计 1.61 亿元。每笔母单只计一次。图中历史量 VWAP 用过去 20 个有效日的成交量分布安排下单，全天 VWAP 要等收盘后才能确定。**正数表示节省，1 bp 表示每万元基准成交额节省 1 元。**
+
+| 同一批订单，改变一项执行规则 | 节省 | 配对 95% 区间 |
+| --- | ---: | ---: |
+| 历史量曲线改成动态量预测 | +4.01 bp | +1.44 至 +6.87 |
+| 在动态量上加入价格信号 | +2.37 bp | −1.34 至 +6.21 |
+| 在 OPD 学生策略上加入价格信号 | +2.86 bp | +0.24 至 +5.69 |
+
+动态量预测单独带来了可观察的改善。价格信号叠加在动态量上的增量区间跨零。主方案相对历史量的节省约 81% 来自卖单，剔除金额差绝对值最大的 12 笔后，优势降至 3.22 bp，区间也跨零。[查看分组与敏感性图](figures/execution-sensitivity.png)
+
+**两项实验的边界**　上面的回放固定微盘 50 只策略的原账本订单，只衡量执行差额。下面的原研究比较组合持仓范围和调仓频率。两项研究的信号区间、费用和持仓规则不同，不能把执行差额加到下表的年化收益里。
+
+## 原组合回测与自身池基准
 
 **全 A 的 Rank IC 更高，为什么持有前 20 只却跑输自身基准？** 固定每 5 个交易日调仓，全 A 组合扣费后年化 8.90%，期末财富仅为自身池等权基准的 **0.986 倍**。同一股票池改为持有分数前 5% 时，期末财富比为 **1.517 倍**。持仓范围是值得进一步检验的变量。
 
@@ -8,7 +30,7 @@
 
 [固定持仓数](results/published_fixed_holdings_5d.csv)　·　[分数比例](results/published_top_percent_backtests.csv)　·　[净值曲线](figures/original_nav_curves.png)
 
-## 分开看预测、股票池和执行
+### 分开看预测、股票池和执行
 
 | 历史股票池 | Rank IC | G10 − G1 | 20 只扣费年化 | 最大回撤 | 期末财富比 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -23,14 +45,21 @@
 
 每 5 日调仓时，全 A 前 5% 组合平均持有 211 只，前 10% 为 381.5 只。多个参数共享同一历史区间，观察到的差异还可能涉及分散程度、风格暴露与执行约束。当前汇总不足以区分这些来源，参数选择也没有独立留出期。
 
+[原组合研究 PDF](reports/alpha158-gru-order-backtest-2026-10-28.pdf)　·　[完整分组与参数](research-notes.md)
+
 ## 如何复核
 
 ```bash
 python verify_results.py
 ```
 
-脚本只用 Python 标准库。它从 [12 行已披露的回测参数](results/) 反推每组的基准净值范围，允许报告保留三位小数的舍入误差，并检查同一股票池的区间是否相交。
+默认只用 Python 标准库。脚本从原报告 12 行组合结果反推基准净值区间，并用 [471 个交易日的匿名汇总](results/execution_daily.csv) 核对 10 种执行方案、年度结果和配对差额。安装 NumPy 后可进一步复算 18 组配对区间。
 
-本仓库公开 2026-10-28 的研究报告、原图和汇总核验。未附订单引擎、逐笔账本和原始预测，无法仅凭汇总重放成交。关联的 [Qlib 滚动研究](https://github.com/crisen-7/qlib-alpha158-alpha360-research) 提供特征、训练与切分代码。
+```bash
+python -m pip install numpy
+python verify_results.py --bootstrap
+```
 
-[相关研究 · 哪个模型值得进入组合检验](https://github.com/crisen-7/qlib-alpha158-alpha360-research)　·　[相关研究 · 小市值池的因子稳定性](https://github.com/crisen-7/a-share-cross-sectional-factors)
+仓库保留 2026-10-28 的原组合报告和 2026-12-12 的执行研究汇总。未附逐笔账本、原始行情、私有预测和模型权重，不能从这些表完整重放订单。关联的 [Qlib 滚动研究](https://github.com/crisen-7/qlib-alpha158-alpha360-research) 提供特征、训练与切分代码。
+
+[相关研究 · A 股跨期筛选](https://github.com/crisen-7/a-share-cross-sectional-factors)　·　[返回作品集](https://github.com/crisen-7/option-risk-metrics-cn/blob/main/PORTFOLIO.md)
